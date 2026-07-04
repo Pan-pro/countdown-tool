@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>倒计时工具 - 多条目管理</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 30px 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 24px;
+            padding: 36px 32px;
+            max-width: 800px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            text-align: center;
+        }
+        h1 {
+            font-size: 32px;
+            font-weight: 800;
+            color: #1a1a2e;
+            margin-bottom: 4px;
+        }
+        .subtitle {
+            font-size: 14px;
+            font-weight: 500;
+            color: #888;
+            margin-bottom: 24px;
+        }
+        .item-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .card {
+            background: #f8f9ff;
+            border-radius: 16px;
+            padding: 20px 24px;
+            text-align: left;
+            border: 1.5px solid #ede9fe;
+            transition: border-color 0.2s;
+        }
+        .card:hover {
+            border-color: #764ba2;
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .card-header .inp-title {
+            flex: 1;
+            padding: 6px 12px;
+            font-size: 16px;
+            font-weight: 700;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 8px;
+            outline: none;
+            background: white;
+            transition: border-color 0.2s;
+            min-width: 0;
+        }
+        .card-header .inp-title:focus {
+            border-color: #764ba2;
+        }
+        .card-header .inp-date {
+            padding: 6px 12px;
+            font-size: 14px;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 8px;
+            outline: none;
+            background: white;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+        .card-header .inp-date:focus {
+            border-color: #764ba2;
+        }
+        .btn-del {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 8px;
+            background: #fee2e2;
+            color: #ef4444;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        .btn-del:hover {
+            background: #fecaca;
+            transform: scale(1.05);
+        }
+        .nums {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .num-box {
+            background: white;
+            border-radius: 10px;
+            padding: 12px 16px;
+            min-width: 70px;
+            flex: 1;
+            text-align: center;
+        }
+        .num-box .n {
+            font-size: 36px;
+            font-weight: 900;
+            color: #1a1a2e;
+            line-height: 1.2;
+            font-variant-numeric: tabular-nums;
+        }
+        .num-box .lbl {
+            font-size: 12px;
+            font-weight: 600;
+            color: #764ba2;
+            margin-top: 2px;
+        }
+        .st {
+            font-size: 13px;
+            font-weight: 600;
+            color: #888;
+            margin-top: 8px;
+            min-height: 20px;
+        }
+        .actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+        .btn-primary {
+            padding: 12px 28px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s, transform 0.1s;
+            box-shadow: 0 4px 15px rgba(102,126,234,0.4);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102,126,234,0.5);
+        }
+        .btn-primary:active {
+            transform: scale(0.97);
+        }
+        .btn-add {
+            padding: 12px 28px;
+            background: white;
+            color: #764ba2;
+            border: 2px solid #764ba2;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-add:hover {
+            background: #f8f7ff;
+        }
+        .btn-share {
+            padding: 12px 24px;
+            background: #07c160;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s, transform 0.1s;
+            box-shadow: 0 4px 15px rgba(7,193,96,0.4);
+        }
+        .btn-share:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(7,193,96,0.5);
+        }
+        .btn-share:active {
+            transform: scale(0.97);
+        }
+        .footer {
+            margin-top: 24px;
+            font-size: 12px;
+            color: #999;
+            font-weight: 500;
+        }
+        @media (max-width: 520px) {
+            .container { padding: 24px 16px; }
+            h1 { font-size: 24px; }
+            .card-header { flex-wrap: wrap; }
+            .card-header .inp-title { min-width: 120px; }
+            .num-box { min-width: 55px; padding: 10px 8px; }
+            .num-box .n { font-size: 26px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>倒计时</h1>
+    <p class="subtitle">添加多个倒计时，追踪你所有的重要日子</p>
+    <div class="item-list" id="itemList"></div>
+    <div class="actions">
+        <button class="btn-add" onclick="addItem()">+ 添加倒计时</button>
+        <button class="btn-share" onclick="shareAll()">分享到微信</button>
+    </div>
+    <div class="footer">用 Codex 做的倒计时工具 · 多条目管理</div>
+</div>
+
+<script>
+let items = [];
+let timer = null;
+
+function defaultItems() {
+    const d = new Date();
+    d.setDate(d.getDate() + 100);
+    return [{ id: Date.now(), title: '我的AI转型100天', date: d.toISOString().split('T')[0] }];
+}
+
+function loadItems() {
+    try {
+        const s = localStorage.getItem('cdItems');
+        if (s) { const p = JSON.parse(s); if (Array.isArray(p) && p.length) return p; }
+    } catch(e) {}
+    return defaultItems();
+}
+
+function saveItems() {
+    localStorage.setItem('cdItems', JSON.stringify(items.map(it => ({ id: it.id, title: it.title, date: it.date }))));
+}
+
+function esc(t) {
+    return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function render() {
+    const list = document.getElementById('itemList');
+    list.innerHTML = '';
+    items.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.dataset.id = item.id;
+
+        let days='--', hours='--', mins='--', secs='--', status='请选择日期';
+        if (item.date) {
+            const target = new Date(item.date + 'T23:59:59');
+            const now = new Date();
+            if (target <= now) {
+                status='时间到了！'; days=hours=mins=secs='00';
+            } else {
+                const diff = target - now;
+                days = String(Math.floor(diff/86400000)).padStart(2,'0');
+                hours = String(Math.floor((diff%86400000)/3600000)).padStart(2,'0');
+                mins = String(Math.floor((diff%3600000)/60000)).padStart(2,'0');
+                secs = String(Math.floor((diff%60000)/1000)).padStart(2,'0');
+                status = '距「' + (item.title||'目标') + '」还有';
+            }
+        }
+
+        card.innerHTML = `
+            <div class="card-header">
+                <input class="inp-title" type="text" value="${esc(item.title)}"
+                       placeholder="给日子起个名字" maxlength="30"
+                       oninput="up(${item.id},'title',this.value)">
+                <input class="inp-date" type="date" value="${item.date||''}"
+                       onchange="up(${item.id},'date',this.value)">
+                <button class="btn-del" onclick="del(${item.id})">x</button>
+            </div>
+            <div class="nums">
+                <div class="num-box"><div class="n">${days}</div><div class="lbl">天</div></div>
+                <div class="num-box"><div class="n">${hours}</div><div class="lbl">小时</div></div>
+                <div class="num-box"><div class="n">${mins}</div><div class="lbl">分钟</div></div>
+                <div class="num-box"><div class="n">${secs}</div><div class="lbl">秒</div></div>
+            </div>
+            <div class="st">${status}</div>
+        `;
+        list.appendChild(card);
+    });
+    saveItems();
+}
+
+function up(id, field, val) {
+    const item = items.find(it => it.id === id);
+    if (item) { item[field] = val; saveItems(); }
+}
+
+function addItem() {
+    items.push({ id: Date.now(), title: '', date: '' });
+    render();
+    const list = document.getElementById('itemList');
+    if (list.lastElementChild) list.lastElementChild.scrollIntoView({ behavior:'smooth', block:'center' });
+}
+
+function del(id) {
+    items = items.filter(it => it.id !== id);
+    render();
+}
+
+function tick() {
+    items.forEach(item => {
+        const card = document.querySelector('.card[data-id="' + item.id + '"]');
+        if (!card) return;
+        const ns = card.querySelectorAll('.n');
+        const st = card.querySelector('.st');
+        if (!ns.length || !st) return;
+        if (item.date) {
+            const target = new Date(item.date + 'T23:59:59');
+            const now = new Date();
+            if (target <= now) {
+                ns[0].textContent='00'; ns[1].textContent='00'; ns[2].textContent='00'; ns[3].textContent='00';
+                st.textContent='时间到了！';
+            } else {
+                const diff = target - now;
+                ns[0].textContent = String(Math.floor(diff/86400000)).padStart(2,'0');
+                ns[1].textContent = String(Math.floor((diff%86400000)/3600000)).padStart(2,'0');
+                ns[2].textContent = String(Math.floor((diff%3600000)/60000)).padStart(2,'0');
+                ns[3].textContent = String(Math.floor((diff%60000)/1000)).padStart(2,'0');
+                st.textContent = '距「' + (item.title||'目标') + '」还有';
+            }
+        } else {
+            st.textContent = '请选择日期';
+        }
+    });
+}
+
+function shareAll() {
+    const active = items.filter(it => it.date);
+    if (!active.length) { alert('还没有倒计时可分享'); return; }
+    let text = '我的倒计时清单\n';
+    active.forEach(it => {
+        const d = Math.floor((new Date(it.date+'T23:59:59') - new Date()) / 86400000);
+        if (d > 0) text += '· ' + (it.title||'目标') + '：还剩 ' + d + ' 天\n';
+    });
+    text += '\n用AI做的倒计时工具';
+    if (navigator.share) { navigator.share({ title:'倒计时清单', text }); }
+    else {
+        navigator.clipboard.writeText(text).then(() => alert('已复制！去微信粘贴吧'));
+    }
+}
+
+items = loadItems();
+render();
+timer = setInterval(tick, 1000);
+</script>
+</body>
+</html>
